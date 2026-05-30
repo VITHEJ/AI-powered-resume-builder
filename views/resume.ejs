@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Resume - AI Powered Resume Builder</title>
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-LN+7fdVzj6u52u30Kp6M/trliBMCMKTyK833zpbD+pXdCLuTusPj697FH4R/5mcr" crossorigin="anonymous">
+    <link rel="stylesheet" href="/style.css">
+    <style>
+        .resume-container {
+            max-width: 700px;
+            margin: 40px auto;
+            background: #fff;
+            border-radius: 12px;
+            box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+            padding: 40px 30px;
+        }
+
+        .resume-container h1 {
+            color: #00d084;
+            margin-bottom: 30px;
+        }
+
+        .form-group {
+            margin-bottom: 18px;
+        }
+
+        .form-group label {
+            font-weight: 500;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        .section-block {
+            margin-bottom: 28px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .section-header label {
+            font-weight: 600;
+            font-size: 1.1rem;
+            margin: 0;
+        }
+
+        .section-header button {
+            margin-bottom: 0;
+        }
+
+        .input-group-custom {
+            background: #f9f9f9;
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 8px;
+        }
+
+        .input-group-custom input {
+            width: 100%;
+            padding: 8px;
+            margin-bottom: 8px;
+            border-radius: 3px;
+            border: 1px solid #ddd;
+        }
+
+        .input-group-custom input:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .btn-remove {
+            background: #dc3545 !important;
+            color: #fff;
+            margin-top: 8px;
+        }
+
+        .btn-remove:hover {
+            background: #c82333 !important;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: #00d084;
+            color: #fff;
+            font-size: 1.1rem;
+            margin-top: 20px;
+            padding: 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-submit:hover {
+            background: #00c971;
+        }
+
+        body {
+            padding-bottom: 80px;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding-bottom: 100px;
+            }
+
+            .resume-container {
+                margin: 20px auto;
+                padding: 25px 20px;
+                margin-bottom: 30px;
+            }
+
+            .resume-container h1 {
+                font-size: 1.5rem;
+                margin-bottom: 20px;
+            }
+
+            .section-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .section-header button {
+                align-self: flex-start;
+            }
+
+            .form-group input,
+            .form-group select,
+            .form-group textarea {
+                font-size: 16px;
+                padding: 12px;
+            }
+
+            .btn-submit {
+                width: 100%;
+                padding: 14px !important;
+                font-size: 1rem !important;
+                margin-top: 20px !important;
+                margin-bottom: 20px !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding-bottom: 110px;
+            }
+
+            .resume-container {
+                padding: 15px 10px;
+                margin: 15px auto;
+                margin-bottom: 30px;
+            }
+
+            .resume-container h1 {
+                font-size: 1.3rem;
+            }
+
+            .section-header label {
+                font-size: 1rem;
+            }
+
+            .form-group input,
+            .form-group select,
+            .form-group textarea {
+                padding: 10px;
+                font-size: 14px;
+            }
+
+            .input-group-custom {
+                padding: 10px;
+            }
+
+            .input-group-custom input {
+                padding: 8px;
+                font-size: 14px;
+            }
+
+            .btn-submit {
+                width: 100%;
+                padding: 14px !important;
+                font-size: 1rem !important;
+                margin-top: 20px !important;
+                margin-bottom: 20px !important;
+            }
+        }
+
+        /* Loading Indicator Styles */
+        .loading-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+        }
+
+        .loading-container {
+            background: #fff;
+            border-radius: 12px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15);
+            max-width: 300px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #00d084;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            color: #333;
+            font-size: 1.1rem;
+            font-weight: 500;
+        }
+
+        .loading-subtext {
+            color: #666;
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <%- include('includes/navbar.ejs') %>
+    <div class="resume-container">
+        <h1>Create Your Resume</h1>
+        <form action="/resume/create" method="POST" id="resumeForm" autocomplete="off">
+            <div class="form-group">
+                <label for="template">Select Resume Template</label>
+                <select name="template" id="template" required>
+                    <option value="modern">Modern</option>
+                    <option value="minimal">Minimal</option>
+                    <option value="professional">Professional</option>
+                    <option value="creative">Creative</option>
+                    <option value="ats">ATS-Friendly</option>
+                    <option value="student">Student</option>
+                    <option value="developer">Developer</option>
+                    <option value="executive">Executive</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="fullName">Full Name</label>
+                <input type="text" name="fullName" id="fullName" placeholder="Full Name" required>
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" name="email" id="email" placeholder="Email" required>
+            </div>
+            <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="text" name="phone" id="phone" placeholder="Phone Number" required>
+            </div>
+            <div class="form-group">
+                <label for="address">Address</label>
+                <input type="text" name="address" id="address" placeholder="Address" required>
+            </div>
+            <div class="form-group">
+                <label for="role">Professional Role</label>
+                <input type="text" name="role" id="role" placeholder="Professional Role (e.g. Software Engineer)" required>
+            </div>
+
+            <!-- Dynamic Sections -->
+            <div class="section-block">
+                <div class="section-header">
+                    <label>Education</label>
+                    <button type="button" onclick="addSection('education')" class="btn" style="background: #00d084; color: #fff;">Add</button>
+                </div>
+                <div id="education-section"></div>
+            </div>
+
+            <div class="section-block">
+                <div class="section-header">
+                    <label>Experience</label>
+                    <button type="button" onclick="addSection('experience')" class="btn" style="background: #00d084; color: #fff;">Add</button>
+                </div>
+                <div id="experience-section"></div>
+            </div>
+
+            <div class="section-block">
+                <div class="section-header">
+                    <label>Projects</label>
+                    <button type="button" onclick="addSection('project')" class="btn" style="background: #00d084; color: #fff;">Add</button>
+                </div>
+                <div id="project-section"></div>
+            </div>
+
+            <div class="section-block">
+                <div class="section-header">
+                    <label>Certifications</label>
+                    <button type="button" onclick="addSection('certification')" class="btn" style="background: #00d084; color: #fff;">Add</button>
+                </div>
+                <div id="certification-section"></div>
+            </div>
+
+            <div class="section-block">
+                <div class="section-header">
+                    <label>Achievements</label>
+                    <button type="button" onclick="addSection('achievement')" class="btn" style="background: #00d084; color: #fff;">Add</button>
+                </div>
+                <div id="achievement-section"></div>
+            </div>
+
+            <div class="section-block">
+                <div class="section-header">
+                    <label>Skills</label>
+                    <button type="button" onclick="addSection('skill')" class="btn" style="background: #00d084; color: #fff;">Add</button>
+                </div>
+                <div id="skill-section"></div>
+            </div>
+
+            <div class="section-block">
+                <div class="section-header">
+                    <label>Social Links</label>
+                    <button type="button" onclick="addSection('social')" class="btn" style="background: #00d084; color: #fff;">Add</button>
+                </div>
+                <div id="social-section"></div>
+            </div>
+
+            <button type="submit" class="btn btn-submit">Save Resume</button>
+        </form>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-container">
+            <div class="spinner"></div>
+            <div class="loading-text">Generating Your Resume</div>
+            <div class="loading-subtext">AI is processing your details...</div>
+        </div>
+    </div>
+
+    <script>
+        // Show loading overlay on form submit
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('resumeForm');
+            const loadingOverlay = document.getElementById('loadingOverlay');
+
+            form.addEventListener('submit', function(e) {
+                // Show loading overlay when form is submitted
+                loadingOverlay.classList.add('active');
+            });
+        });
+
+        function addSection(type) {
+            let section = document.getElementById(type + '-section');
+            let div = document.createElement('div');
+            let html = '';
+            switch(type) {
+                case 'education':
+                    html = `<div class="input-group-custom">
+                            <input type="text" name="educationSchool[]" placeholder="School/College Name" required>
+                            <input type="text" name="educationDegree[]" placeholder="Degree (e.g., B.Tech, B.Sc, MBA)" required>
+                            <input type="text" name="educationCGPA[]" placeholder="CGPA/Percentage (e.g., 8.5 CGPA or 85%)" required>
+                            <button type='button' onclick='this.parentNode.parentNode.remove()' class='btn btn-remove'>Remove</button>
+                            </div>`;
+                    break;
+                case 'experience':
+                    html = `<div class="input-group-custom">
+                            <input type="text" name="experienceCompany[]" placeholder="Company Name" required>
+                            <input type="text" name="experienceDuration[]" placeholder="Duration (e.g., 2 years, Jan 2020 - Dec 2021)" required>
+                            <input type="text" name="experienceTechnologies[]" placeholder="Technologies Used (comma separated)" required>
+                            <button type='button' onclick='this.parentNode.parentNode.remove()' class='btn btn-remove'>Remove</button>
+                            </div>`;
+                    break;
+                case 'project':
+                    html = `<div class="input-group-custom">
+                            <input type="text" name="projectName[]" placeholder="Project Name" required>
+                            <input type="text" name="projectTechnologies[]" placeholder="Technologies Used (comma separated)" required>
+                            <input type="text" name="projectFeatures[]" placeholder="Key Features (comma separated)" required>
+                            <button type='button' onclick='this.parentNode.parentNode.remove()' class='btn btn-remove'>Remove</button>
+                            </div>`;
+                    break;
+                case 'certification':
+                    html = `<div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                            <input type="text" name="certification[]" placeholder="Certification Name, Authority" required style="flex: 1; min-width: 200px;">
+                            <button type='button' onclick='this.parentNode.parentNode.remove()' class='btn btn-remove'>Remove</button>
+                            </div>`;
+                    break;
+                case 'achievement':
+                    html = `<div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                            <input type="text" name="achievement[]" placeholder="Achievement" required style="flex: 1; min-width: 200px;">
+                            <button type='button' onclick='this.parentNode.parentNode.remove()' class='btn btn-remove'>Remove</button>
+                            </div>`;
+                    break;
+                case 'skill':
+                    html = `<div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                            <input type="text" name="skills[]" placeholder="Skill" required style="flex: 1; min-width: 200px;">
+                            <button type='button' onclick='this.parentNode.parentNode.remove()' class='btn btn-remove'>Remove</button>
+                            </div>`;
+                    break;
+                case 'social':
+                    html = `<div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                            <input type="text" name="social[]" placeholder="Platform, Link" required style="flex: 1; min-width: 200px;">
+                            <button type='button' onclick='this.parentNode.parentNode.remove()' class='btn btn-remove'>Remove</button>
+                            </div>`;
+                    break;
+            }
+            div.innerHTML = html;
+            section.appendChild(div);
+        }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.7/dist/js/bootstrap.bundle.min.js" integrity="sha384-ndDqU0Gzau9qJ1lfW4pNLlhNTkCfHzAVBReH9diLvGRem5+R9g2FzA8ZGN954O5Q" crossorigin="anonymous"></script>
+<script src="/js/script.js"></script>
+    
+</body>
+<%- include('includes/footer.ejs') %>
+</html>
+          
+   
+    

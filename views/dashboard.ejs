@@ -1,0 +1,35 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<title>Dashboard - AI Powered Resume Builder</title>
+	<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+	<%- include('includes/navbar.ejs') %>
+	<div class="container">
+		<h1>Your Dashboard</h1>
+		<a href="/resume/create" class="btn" style="margin-bottom: 30px;">Create New Resume</a>
+		<h2>Saved Resumes</h2>
+		<% if (resumes && resumes.length > 0) { %>
+			<ul style="list-style: none; padding: 0;">
+				<% resumes.forEach(function(resume) { %>
+					<li style="background: #f9f9f9; margin-bottom: 15px; padding: 15px 20px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+						<span><%= resume.title || 'Untitled Resume' %></span>
+						<div>
+							<a href="/resume/view/<%= resume._id %>" class="btn" style="background: #007bff; color: #fff; margin-right: 10px;">View</a>
+							<a href="/resume/edit/<%= resume._id %>" class="btn" style="background: #ffc107; color: #222; margin-right: 10px;">Edit</a>
+							<a href="/resume/delete/<%= resume._id %>" class="btn" style="background: #dc3545; color: #fff;">Delete</a>
+						</div>
+					</li>
+				<% }) %>
+			</ul>
+		<% } else { %>
+			<p>You have no saved resumes yet.</p>
+		<% } %>
+	</div>
+	<%- include('includes/footer.ejs') %>
+</body>
+</html>

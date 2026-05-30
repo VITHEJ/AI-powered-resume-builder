@@ -1,0 +1,38 @@
+<nav class="navbar">
+	<div class="navbar-container">
+		<div class="navbar-logo">
+			<a href="/">AI Resume Builder</a>
+		</div>
+		
+		<div class="auth-buttons">
+			<% if (user) { %>
+				<span style="color: #fff;">Welcome, <%= user.email %></span>
+				<a href="/logout" class="logout-btn">Logout</a>
+			<% } else { %>
+				<a href="/login" class="login-btn">Login</a>
+				<a href="/signup" class="signup-btn">Sign Up</a>
+			<% } %>
+		</div>
+		<div class="hamburger">
+			<span></span>
+			<span></span>
+			<span></span>
+		</div>
+	</div>
+</nav>
+
+<script>
+	document.addEventListener('DOMContentLoaded', function() {
+		const hamburger = document.querySelector('.hamburger');
+		const authButtons = document.querySelector('.auth-buttons');
+		
+		if (hamburger) {
+			hamburger.addEventListener('click', function() {
+				hamburger.classList.toggle('active');
+				if (authButtons) {
+					authButtons.classList.toggle('active');
+				}
+			});
+		}
+	});
+</script>

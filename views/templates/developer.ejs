@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Developer Resume Template</title>
+    <link rel="stylesheet" href="/style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <style>
+        * { box-sizing: border-box; }
+        body { background: #f4f8fb; margin: 0; padding: 0; }
+        .download-btn { position: fixed; top: 20px; right: 20px; background: #222; color: #fff; padding: 10px 20px; border-radius: 5px; border: none; cursor: pointer; font-size: 1rem; z-index: 1000; }
+        .download-btn:hover { background: #444; }
+        .dev-resume { max-width: 800px; margin: 40px auto; background: #fff; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); padding: 40px 50px; }
+        .dev-header { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #222; padding-bottom: 18px; margin-bottom: 30px; }
+        .dev-header h1 { color: #222; margin: 0; font-size: 2.2rem; }
+        .dev-header .contact { text-align: right; }
+        .dev-section { margin-bottom: 28px; }
+        .dev-section h2 { color: #222; border-left: 4px solid #00d084; padding-left: 10px; font-size: 1.2rem; margin-bottom: 10px; }
+        .dev-list { margin: 0; padding: 0 0 0 18px; }
+        .dev-list li { margin-bottom: 7px; }
+
+        @media (max-width: 768px) {
+            .dev-resume {
+                max-width: calc(100% - 30px);
+                margin: 70px auto 20px;
+                padding: 30px 20px;
+            }
+            .dev-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .dev-header h1 {
+                font-size: 1.8rem;
+                margin-bottom: 10px;
+            }
+            .dev-header .contact {
+                text-align: left;
+            }
+            .download-btn {
+                padding: 8px 15px;
+                font-size: 0.9rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .dev-resume {
+                max-width: calc(100% - 20px);
+                margin: 60px auto 15px;
+                padding: 20px 15px;
+            }
+            .dev-header h1 {
+                font-size: 1.5rem;
+            }
+            .dev-section h2 {
+                font-size: 1rem;
+            }
+            .download-btn {
+                padding: 8px 12px;
+                font-size: 0.8rem;
+                top: 10px;
+                right: 10px;
+            }
+        }
+    </style>
+    </style>
+</head>
+<body>
+    <button class="download-btn" onclick="downloadPDF()">⬇️ Download PDF</button>
+    <div class="dev-resume" id="resumeContent">
+        <div class="dev-header">
+            <h1><%= resumeData.fullName %></h1>
+            <div class="contact">
+                <div><%= resumeData.email %></div>
+                <div><%= resumeData.phone %></div>
+                <div><%= resumeData.address %></div>
+            </div>
+        </div>
+        <div class="dev-section">
+            <h2>Summary</h2>
+            <div><%= summary %></div>
+        </div>
+        <% if (resumeData.educationSchool && resumeData.educationSchool.length) { %>
+        <div class="dev-section">
+            <h2>Education</h2>
+            <% for(let i = 0; i < resumeData.educationSchool.length; i++) { %>
+                <div style="margin-bottom: 12px;">
+                    <div style="font-weight: 600; margin-bottom: 2px;"><%= resumeData.educationSchool[i] %></div>
+                    <div style="margin-bottom: 2px;"><%= resumeData.educationDegree[i] %></div>
+                    <div style="color: #00d084; font-size: 0.95rem;">CGPA: <%= resumeData.educationCGPA[i] %></div>
+                </div>
+            <% } %>
+        </div>
+        <% } %>
+        <% if ((resumeData.experienceCompany && resumeData.experienceCompany.length) || (resumeData.experience && resumeData.experience.length)) { %>
+        <div class="dev-section">
+            <h2>Experience</h2>
+            <% if (resumeData.experienceCompany && resumeData.experienceCompany.length) { %>
+                <% for(let i = 0; i < resumeData.experienceCompany.length; i++) { %>
+                    <div style="margin-bottom: 12px;">
+                        <div style="font-weight: 600; margin-bottom: 2px;"><%= resumeData.experienceCompany[i] %></div>
+                        <div style="color: #00d084; font-size: 0.95rem; margin-bottom: 6px;"><%= resumeData.experienceDuration[i] %></div>
+                        <% if (resumeData.experience && resumeData.experience[i]) { %>
+                            <% var lines = resumeData.experience[i].split('\n').filter(l => l.trim()); %>
+                            <% lines.forEach(function(line) { %>
+                                <% if (line.trim().startsWith('•') || line.trim().startsWith('-')) { %>
+                                    <div style="margin-left: 20px; line-height: 1.6;"><%= line %></div>
+                                <% } else if (line.includes('**')) { %>
+                                    <div style="font-weight: 600; margin-bottom: 6px; line-height: 1.6;"><%= line.replace(/\*\*/g, '') %></div>
+                                <% } else if (line.trim().length > 0) { %>
+                                    <div style="line-height: 1.6; margin-bottom: 4px;"><%= line %></div>
+                                <% } %>
+                            <% }) %>
+                        <% } %>
+                    </div>
+                <% } %>
+            <% } else if (resumeData.experience && resumeData.experience.length) { %>
+                <% resumeData.experience.forEach(function(exp) { %>
+                    <div style="margin-bottom: 12px;">
+                        <% var lines = exp.split('\n').filter(l => l.trim()); %>
+                        <% lines.forEach(function(line) { %>
+                            <% if (line.trim().startsWith('•') || line.trim().startsWith('-')) { %>
+                                <div style="margin-left: 20px; line-height: 1.6;"><%= line %></div>
+                            <% } else if (line.includes('**')) { %>
+                                <div style="font-weight: 600; margin-bottom: 6px; line-height: 1.6;"><%= line.replace(/\*\*/g, '') %></div>
+                            <% } else if (line.trim().length > 0) { %>
+                                <div style="line-height: 1.6; margin-bottom: 4px;"><%= line %></div>
+                            <% } %>
+                        <% }) %>
+                    </div>
+                <% }) %>
+            <% } %>
+        </div>
+        <% } %>
+        <% if ((resumeData.projectName && resumeData.projectName.length) || (resumeData.project && resumeData.project.length)) { %>
+        <div class="dev-section">
+            <h2>Projects</h2>
+            <% if (resumeData.projectName && resumeData.projectName.length) { %>
+                <% for(let i = 0; i < resumeData.projectName.length; i++) { %>
+                    <div style="margin-bottom: 12px;">
+                        <div style="font-weight: 600; margin-bottom: 6px;"><%= resumeData.projectName[i] %></div>
+                        <% if (resumeData.project && resumeData.project[i]) { %>
+                            <% var lines = resumeData.project[i].split('\n').filter(l => l.trim()); %>
+                            <% lines.forEach(function(line) { %>
+                                <% if (line.trim().startsWith('•') || line.trim().startsWith('-')) { %>
+                                    <div style="margin-left: 20px; line-height: 1.6;"><%= line %></div>
+                                <% } else if (line.includes('**')) { %>
+                                    <div style="font-weight: 600; margin-bottom: 6px; line-height: 1.6;"><%= line.replace(/\*\*/g, '') %></div>
+                                <% } else if (line.trim().length > 0) { %>
+                                    <div style="line-height: 1.6; margin-bottom: 4px;"><%= line %></div>
+                                <% } %>
+                            <% }) %>
+                        <% } %>
+                    </div>
+                <% } %>
+            <% } else if (resumeData.project && resumeData.project.length) { %>
+                <% resumeData.project.forEach(function(proj) { %>
+                    <div style="margin-bottom: 12px;">
+                        <% var lines = proj.split('\n').filter(l => l.trim()); %>
+                        <% lines.forEach(function(line) { %>
+                            <% if (line.trim().startsWith('•') || line.trim().startsWith('-')) { %>
+                                <div style="margin-left: 20px; line-height: 1.6;"><%= line %></div>
+                            <% } else if (line.includes('**')) { %>
+                                <div style="font-weight: 600; margin-bottom: 6px; line-height: 1.6;"><%= line.replace(/\*\*/g, '') %></div>
+                            <% } else if (line.trim().length > 0) { %>
+                                <div style="line-height: 1.6; margin-bottom: 4px;"><%= line %></div>
+                            <% } %>
+                        <% }) %>
+                    </div>
+                <% }) %>
+            <% } %>
+        </div>
+        <% } %>
+        <% if (resumeData.certification && resumeData.certification.length) { %>
+        <div class="dev-section">
+            <h2>Certifications</h2>
+            <ul class="dev-list">
+                <% resumeData.certification.forEach(function(cert) { %>
+                    <li><%= cert %></li>
+                <% }) %>
+            </ul>
+        </div>
+        <% } %>
+        <% if (resumeData.achievement && resumeData.achievement.length) { %>
+        <div class="dev-section">
+            <h2>Achievements</h2>
+            <ul class="dev-list">
+                <% resumeData.achievement.forEach(function(a) { %>
+                    <li><%= a %></li>
+                <% }) %>
+            </ul>
+        </div>
+        <% } %>
+        <% if (resumeData.skills && resumeData.skills.length) { %>
+        <div class="dev-section">
+            <h2>Skills</h2>
+            <ul class="dev-list">
+                <% resumeData.skills.forEach(function(skill) { %>
+                    <li><%= skill %></li>
+                <% }) %>
+            </ul>
+        </div>
+        <% } %>
+        <% if (resumeData.social && resumeData.social.length) { %>
+        <div class="dev-section">
+            <h2>Social Links</h2>
+            <ul class="dev-list">
+                <% resumeData.social.forEach(function(link) { %>
+                    <li><%= link %></li>
+                <% }) %>
+            </ul>
+        </div>
+        <% } %>
+    </div>
+    <script>
+        function downloadPDF() {
+            const element = document.getElementById('resumeContent');
+            const fullName = '<%= resumeData.fullName %>'.replace(/'/g, '');
+            const opt = {
+                margin: 10,
+                filename: `${fullName}_Resume.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2 },
+                jsPDF: { orientation: 'portrait', unit: 'mm', format: 'a4' }
+            };
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+</html>
