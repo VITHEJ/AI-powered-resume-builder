@@ -6,7 +6,8 @@ const Groq = require('groq-sdk');
 const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY,
 });
-
+let dburl=process.env.dburl;
+let secret=process.env.secret;
 let User=require('./models/user');
 let bodyParser=require('body-parser');
 app.use(bodyParser.json());
@@ -22,18 +23,9 @@ let LocalStrategy=require('passport-local').Strategy;
 let publicPath=path.join(__dirname, 'public');
 app.use(express.static(publicPath));
 let express_session=require('express-session');
+const MongoStore=require("connect-mongo").default;
 
-// Session configuration
-app.use(express_session({
-    secret: process.env.SESSION_SECRET || 'your-secret-key',
-    resave: false,
-    saveUninitialized: false,
-    cookie: { maxAge: 24 * 60 * 60 * 1000 } // 24 hours
-}));
-
-// Passport initialization
-app.use(passport.initialize());
-app.use(passport.session());
+// Passport initialization will happen after session middleware is configured
 
 // Passport Local Strategy
 passport.use(new LocalStrategy({
@@ -69,12 +61,40 @@ passport.deserializeUser(async (id, done) => {
     }
 });
 
+let mongoose=require('mongoose');
+mongoose.connect(dburl);
+
+const store=MongoStore.create({
+      mongoUrl:dburl,
+      crypto:{
+          secret:secret,
+      },
+      touchAfter:24*60*60
+  });
+  store.on('error',()=>{
+  console.log('session store error');
+  });
+
+const sessionOptions={
+    store,
+    secret: secret || process.env.SESSION_SECRET || 'your-secret-key',
+    resave: false,
+    saveUninitialized: false,
+    cookie:{
+        expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
+        maxAge: 7 * 24 * 60 * 60 * 1000,
+        httpOnly: true,
+    }
+};
+app.use(express_session(sessionOptions));
+
+// Passport initialization
+app.use(passport.initialize());
+app.use(passport.session());
+
 // Middleware
 const { isAuthenticated, setUserInLocals } = require('./middleware/auth');
 app.use(setUserInLocals);
-
-let mongoose=require('mongoose');
-mongoose.connect('mongodb://localhost:27017/resume_db');
 
 // Public routes (no authentication required)
 app.get('/',(req,res)=>{
